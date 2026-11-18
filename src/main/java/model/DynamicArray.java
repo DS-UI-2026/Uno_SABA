@@ -18,20 +18,27 @@ public class DynamicArray<T> {
         size++;
     }
 
-    @SuppressWarnings("unchecked")
     public T get(int index) {
-        checkIndex(index);
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+        }
         return (T) data[index];
     }
 
     public void set(int index, T item) {
-        checkIndex(index);
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+        }
         data[index] = item;
     }
 
     public void swap(int i, int j) {
-        checkIndex(i);
-        checkIndex(j);
+        if (i < 0 || i >= size) {
+            throw new IndexOutOfBoundsException("Index: " + i + ", Size: " + size);
+        }
+        if (j < 0 || j >= size) {
+            throw new IndexOutOfBoundsException("Index: " + j + ", Size: " + size);
+        }
         Object temp = data[i];
         data[i] = data[j];
         data[j] = temp;
@@ -47,9 +54,5 @@ public class DynamicArray<T> {
         data = bigger;
     }
 
-    private void checkIndex(int index) {
-        if (index < 0 || index >= size) {
-            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
-        }
-    }
+
 }
