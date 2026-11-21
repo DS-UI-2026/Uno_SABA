@@ -1,110 +1,134 @@
 package controller;
-import model.*;
+
+import model.Card;
+import model.CardType;
+import model.Color;
+import model.FlipSide;
+import model.Player;
+import model.Queue;
+import model.Stack;
 
 import java.util.Random;
 
-public class Deck{
+public class Deck {
     private Queue<Card> drawQueue = new Queue<>();
     private Stack<Card> discardPile = new Stack<>();
     private final Random random = new Random();
 
-    public void initDesk(){
-        drawQueue=new Queue<>();
-        discardPile=new Stack<>();
-        Card[] cards =buildCart();
-        shuffle(cards,cards.length);
-        enqueueAll(cards,cards.length);
-    }
-    private Card[] buildCart(){
-        Card[] cards = new Card[108];
-        Color[] colors = {Color.BLUE,Color.GREEN,Color.RED,Color.YELLOW};
-        int index =0;
-        for(Color color:colors){
-            cards[index++]= new Card(color,CardType.NUMBER,0);
-            for(int value=1 ; value<= 9;value++){
-                cards[index++]= new Card(color,CardType.NUMBER,value);
-                cards[index++]= new Card(color,CardType.NUMBER,value);
-            }
-            for (int i = 0; i < 2; i++) {
-                cards[index++]= new Card(color,CardType.SKIP,20);
-                cards[index++]= new Card(color,CardType.REVERSE,20);
-                cards[index++]= new Card(color,CardType.DRAW_TWO,20);
-            }
-        }
-        for (int i = 0; i < 4; i++) {
-            cards[index++] = new Card(Color.NONE, CardType.WILD, 50);
-            cards[index++] = new Card(Color.NONE, CardType.WILD_DRAW_FOUR, 50);
-        }
-        return cards;
+    public void initDeck(Ruleset ruleset) {
+        drawQueue = new Queue<>();
+        discardPile = new Stack<>();
+        Card[] cards = ruleset.buildDeckCards();
+        shuffle(cards, cards.length);
+        enqueueAll(cards, cards.length);
     }
 
+    public void initDeck() {
+        initDeck(new ClassicRuleset());
+    }
 
-    private void shuffle(Card[] cards,int count){
-        for (int i = count-1; i >0 ; i--) {
-            int j =random.nextInt(i+1);
+    private void shuffle(Card[] cards, int count) {
+        for (int i = count - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
             Card temp = cards[i];
             cards[i] = cards[j];
             cards[j] = temp;
         }
     }
 
-    private void dealInitialHand(Player player){
+    public void dealInitialHand(Player player) {
         for (int i = 0; i < 7; i++) {
-          player.getHand().addLast(drawCard());
+            Card c = drawCard();
+            if (c != null) {
+                player.getHand().addLast(c);
+            }
         }
     }
+
     private void enqueueAll(Card[] cards, int count) {
         for (int i = 0; i < count; i++) {
             drawQueue.enqueue(cards[i]);
         }
     }
-    private Card drawCard(){
-        if(drawQueue.isEmpty()){
-            reshuffleDrawQueue();
+
+    public Card drawCard() {
+        if (drawQueue.isEmpty()) {
+            rebuildFromDiscardPile();
         }
-        if(drawQueue.isEmpty()){
+        if (drawQueue.isEmpty()) {
             return null;
         }
         return drawQueue.dequeue();
     }
 
-
-    private void reshuffleDrawQueue(){
-        Card[] cards =new Card[drawQueue.size()];
-        for (int i = 0; i < drawQueue.size(); i++) {
-            cards[i]=drawQueue.dequeue();
-        }
-        shuffle(cards,drawQueue.size());
-        enqueueAll(cards,drawQueue.size());
-    }
-    private  void rebuildFromDiscardPile(){
-        if(discardPile.size()<=1) {
+    public void reshuffleDrawQueue() {
+        int count = drawQueue.size();
+        if (count <= 1) {
             return;
         }
-        Card topCard =discardPile.pop();
-        Card[] cards =new Card[discardPile.size()];
-        Card card =discardPile.pop();
-        for (int i = 0; i < discardPile.size(); i++) {
-            if(card.getType()==CardType.WILD||card.getType()==CardType.WILD_DRAW_FOUR||card.getType()==CardType.){
-                card.setColor(Color.NONE);
-            }
+        Card[] cards = new Card[count];
+        for (int i = 0; i < count; i++) {
+            cards[i] = drawQueue.dequeue();
+        }
+        shuffle(cards, count);
+        enqueueAll(cards, count);
+    }
+
+    public void rebuildFromDiscardPile() {
+        if (discardPile.size() <= 1) {
+            return;
+        }
+        Card topCard = discardPile.pop();
+        int count = discardPile.size();
+        Card[] cards = new Card[count];
+        for (int i = 0; i < count; i++) {
+            Card card = discardPile.pop();
+            resetWildColors(card);
             cards[i] = card;
         }
-        shuffle(cards,discardPile.size());
-        enqueueAll(cards,discardPile.size());
+        shuffle(cards, count);
+        enqueueAll(cards, count);
         discardPile.push(topCard);
-
     }
-    private Card placeStartingCard(){
-        Card card=drawCard();
-        while (card.getType()==CardType.WILD_DRAW_FOUR){
-            drawQueue.enqueue((card));
-            reshuffleDrawQueue();
-            card=drawCard();
+
+    private void resetWildColors(Card card) {
+        if (isWildType(card.getType())) {
+            card.setColor(Color.NONE);
         }
-        discardPile.push(card);
+        if (card.hasDarkSide() && isWildType(card.getDarkType())) {
+            card.setDarkColor(Color.NONE);
+        }
+    }
+
+    private boolean isWildType(CardType type) {
+        return type == CardType.WILD
+                || type == CardType.WILD_DRAW_FOUR
+                || type == CardType.WILD_SWAP_HANDS
+                || type == CardType.WILD_DRAW_TWO
+                || type == CardType.WILD_DRAW_COLOR;
+    }
+
+    public Card placeStartingCard(Ruleset ruleset) {
+        Card card = drawCard();
+        int guard = 0;
+        while (card != null && !ruleset.canStartRoundWith(card, FlipSide.LIGHT) && guard < 200) {
+            drawQueue.enqueue(card);
+            reshuffleDrawQueue();
+            card = drawCard();
+            guard++;
+        }
+        if (card != null) {
+            discardPile.push(card);
+        }
         return card;
     }
+
+    public void emptyToOneCard() {
+        while (drawQueue.size() > 1) {
+            drawQueue.dequeue();
+        }
+    }
+
     public void playToDiscard(Card card) {
         discardPile.push(card);
     }
@@ -115,5 +139,4 @@ public class Deck{
 
     public int getDrawCount() { return drawQueue.size(); }
     public int getDiscardCount() { return discardPile.size(); }
-
 }
