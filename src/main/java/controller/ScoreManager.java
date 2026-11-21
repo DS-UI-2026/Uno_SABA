@@ -1,60 +1,61 @@
 package controller;
 
+import model.Account;
 import model.Card;
-import model.Stack;
 import model.DoublyCircularLinkedList;
 import model.DoublyNode;
+import model.DynamicArray;
+import model.FlipSide;
 import model.Node;
 import model.Player;
-import model.*;
-
-
-
+import model.Stack;
 
 public class ScoreManager {
-    public int cardScore(Card card) {
-        switch (card.getType()) {
-            case NUMBER:
-                return card.getValue();
-            case WILD:
-                return 50;
-            case WILD_DRAW_FOUR:
-                return 50;
-            default:
-                return 20;
-        }
+    public int cardScore(Card card, Ruleset ruleset, FlipSide activeSide) {
+        return ruleset.cardScore(card, activeSide);
     }
 
-    public int calcHandScore(Node<Card>node){
-        if(node==null){
+    public int cardScore(Card card) {
+        return cardScore(card, new ClassicRuleset(), FlipSide.LIGHT);
+    }
+
+    public int calcHandScore(Node<Card> node, Ruleset ruleset, FlipSide activeSide) {
+        if (node == null) {
             return 0;
         }
-        return  cardScore(node.getData())+calcHandScore(node.getNext());
+        return cardScore(node.getData(), ruleset, activeSide) + calcHandScore(node.getNext(), ruleset, activeSide);
     }
+
+    public int calcHandScore(Node<Card> node) {
+        return calcHandScore(node, new ClassicRuleset(), FlipSide.LIGHT);
+    }
+
     public int sumPenalty(Stack<Integer> penaltyStack) {
         if (penaltyStack.isEmpty()) {
             return 0;
         }
         return penaltyStack.pop() + sumPenalty(penaltyStack);
     }
-    public int awardRoundWinner(Player win , DoublyCircularLinkedList<Player> players){
-        int total =0;
-        DoublyNode<Player> node =players.getHead();
+
+    public int awardRoundWinner(Player winner, DoublyCircularLinkedList<Player> players,
+                                Ruleset ruleset, FlipSide activeSide) {
+        int total = 0;
+        DoublyNode<Player> node = players.getHead();
         for (int i = 0; i < players.size(); i++) {
             Player player = node.getData();
-            if (player != win) {
-                total += calcHandScore(player.getHand().getHead());
+            if (player != winner) {
+                total += calcHandScore(player.getHand().getHead(), ruleset, activeSide);
                 player.getRoundScores().addLast(0);
             }
-            node=node.getNext();
+            node = node.getNext();
         }
-        win.getRoundScores().addLast(total);
-        win.setCurrentGameScore(win.getCurrentGameScore() + total);
+        winner.getRoundScores().addLast(total);
+        winner.setCurrentGameScore(winner.getCurrentGameScore() + total);
         return total;
     }
 
     public DynamicArray<Account> getRanking(DynamicArray<Account> source) {
-        if (source.size() == 0) {
+        if (source == null || source.size() == 0) {
             return new DynamicArray<>();
         }
         return mergeSort(source, 0, source.size() - 1);
@@ -93,7 +94,4 @@ public class ScoreManager {
         }
         return a.getWins() >= b.getWins();
     }
-
-
-
 }
