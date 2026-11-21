@@ -1,61 +1,69 @@
 package controller;
 
-import model.*;
 import model.Card;
-import model.CardType;
 import model.Color;
-import model.Stack;
-import model.Node;
+import model.FlipSide;
 import model.SinglyLinkedList;
-
-import javax.smartcardio.CardTerminals;
+import model.Stack;
 
 public class RuleManager {
+    private Ruleset ruleset;
+
+    public RuleManager() {
+        this.ruleset = new ClassicRuleset();
+    }
+
+    public RuleManager(Ruleset ruleset) {
+        this.ruleset = ruleset != null ? ruleset : new ClassicRuleset();
+    }
+
+    public Ruleset getRuleset() {
+        return ruleset;
+    }
+
+    public void setRuleset(Ruleset ruleset) {
+        this.ruleset = ruleset != null ? ruleset : new ClassicRuleset();
+    }
+
     public boolean isValidPlay(Card card, Card topCard, Color activeColor,
-                               SinglyLinkedList<Card> hand, Stack<Integer> penaltyStack){
-        CardType type = card.getType();
-        if(!penaltyStack.isEmpty()){
-            return isDrawCard(card);
-        }
-        if (type==CardType.WILD){
-                return true;
-        }
-        if (type==CardType.WILD_DRAW_FOUR){
-            return !handHasColor(hand,activeColor);
-        }
-        if(card.getColor()== activeColor){
-            return true;
-        }
-        if (type == CardType.NUMBER) {
-            return topCard.getType() == CardType.NUMBER && card.getValue() == topCard.getValue();
-        }
-        return type == topCard.getType();
-
-
+                               SinglyLinkedList<Card> hand, Stack<Integer> penaltyStack) {
+        return ruleset.isValidPlay(card, topCard, activeColor, FlipSide.LIGHT, hand, penaltyStack);
     }
+
+    public boolean isValidPlay(Card card, Card topCard, Color activeColor, FlipSide activeSide,
+                               SinglyLinkedList<Card> hand, Stack<Integer> penaltyStack) {
+        return ruleset.isValidPlay(card, topCard, activeColor, activeSide, hand, penaltyStack);
+    }
+
     public boolean isDrawCard(Card card) {
-        return card.getType() == CardType.DRAW_TWO || card.getType() == CardType.WILD_DRAW_FOUR;
+        return ruleset.isDrawCard(card, FlipSide.LIGHT);
     }
+
+    public boolean isDrawCard(Card card, FlipSide activeSide) {
+        return ruleset.isDrawCard(card, activeSide);
+    }
+
     public boolean isWildCard(Card card) {
-        return card.getType() == CardType.WILD || card.getType() == CardType.WILD_DRAW_FOUR;
+        return ruleset.isWildCard(card, FlipSide.LIGHT);
     }
+
+    public boolean isWildCard(Card card, FlipSide activeSide) {
+        return ruleset.isWildCard(card, activeSide);
+    }
+
+    public boolean requiresTargetPlayer(Card card, FlipSide activeSide) {
+        return ruleset.requiresTargetPlayer(card, activeSide);
+    }
+
     public int penaltyValue(Card card) {
-
-        if (card.getType() == CardType.DRAW_TWO) {
-            return 2;
-        } else {
-            return 4;
-        }
-    }
-    private boolean handHasColor(SinglyLinkedList<Card> hand ,Color color){
-        Node<Card> node =hand.getHead();
-        while (node != null){
-            if(node.getData().getColor() == color){
-                return  true;
-            }
-            node=node.getNext();
-        }
-        return false;
+        return ruleset.penaltyValue(card, FlipSide.LIGHT);
     }
 
+    public int penaltyValue(Card card, FlipSide activeSide) {
+        return ruleset.penaltyValue(card, activeSide);
+    }
+
+    public Color[] getPlayableColors(FlipSide activeSide) {
+        return ruleset.getPlayableColors(activeSide);
+    }
 }
