@@ -10,6 +10,7 @@ public class DynamicArray<T> {
         this.data = new Object[DEFAULT_CAPACITY];
         this.size = 0;
     }
+
     public void add(T item) {
         if (size == data.length) {
             resize();
@@ -18,6 +19,7 @@ public class DynamicArray<T> {
         size++;
     }
 
+    @SuppressWarnings("unchecked")
     public T get(int index) {
         if (index < 0 || index >= size) {
             throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
@@ -44,7 +46,29 @@ public class DynamicArray<T> {
         data[j] = temp;
     }
 
+    @SuppressWarnings("unchecked")
+    public T removeAt(int index) {
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + size);
+        }
+        T removed = (T) data[index];
+        for (int i = index; i < size - 1; i++) {
+            data[i] = data[i + 1];
+        }
+        data[size - 1] = null;
+        size--;
+        return removed;
+    }
+
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            data[i] = null;
+        }
+        size = 0;
+    }
+
     public int size() { return size; }
+    public boolean isEmpty() { return size == 0; }
 
     private void resize() {
         Object[] bigger = new Object[data.length * 2];
@@ -53,6 +77,4 @@ public class DynamicArray<T> {
         }
         data = bigger;
     }
-
-
 }
