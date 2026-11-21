@@ -1,16 +1,27 @@
 package controller;
 
+import db.DatabaseManager;
 import model.Account;
 import model.DynamicArray;
 
 public class AccountManager {
     private static final int MIN_PASSWORD_LENGTH = 4;
 
-    private final DynamicArray<Account> accounts = new DynamicArray<>();
+    private final DatabaseManager databaseManager;
+    private final DynamicArray<Account> accounts;
     private Account currentAccount = null;
 
     public enum AuthResult {
         OK, INVALID_USERNAME, USERNAME_TAKEN, WEAK_PASSWORD, INVALID_DISPLAY_NAME, WRONG_CREDENTIALS
+    }
+
+    public AccountManager() {
+        this(new DatabaseManager());
+    }
+
+    public AccountManager(DatabaseManager databaseManager) {
+        this.databaseManager = databaseManager;
+        this.accounts = databaseManager.loadAllAccounts();
     }
 
     public AuthResult register(String username, String password, String displayName) {
@@ -26,10 +37,11 @@ public class AccountManager {
         if (displayName == null || displayName.trim().isEmpty()) {
             return AuthResult.INVALID_DISPLAY_NAME;
         }
-        accounts.add(new Account(username, password, displayName.trim()));
+        Account created = new Account(username, password, displayName.trim());
+        accounts.add(created);
+        databaseManager.insertAccount(created);
         return AuthResult.OK;
     }
-
 
     private boolean isValidUsername(String username) {
         if (username == null || username.isEmpty()) {
@@ -43,15 +55,21 @@ public class AccountManager {
         return true;
     }
 
-
-
     public AuthResult login(String username, String password) {
-        Account account = findByUsername(username);
-        if (account == null || !account.getPassword().equals(password)) {
+        Account account = verifyAccount(username, password);
+        if (account == null) {
             return AuthResult.WRONG_CREDENTIALS;
         }
         currentAccount = account;
         return AuthResult.OK;
+    }
+
+    public Account verifyAccount(String username, String password) {
+        Account account = findByUsername(username);
+        if (account == null || password == null || !account.getPassword().equals(password)) {
+            return null;
+        }
+        return account;
     }
 
     public void logout() {
@@ -70,7 +88,20 @@ public class AccountManager {
         return null;
     }
 
+    public void recordGameStats(Account account, int scoreEarned, boolean won) {
+        if (account == null) {
+            return;
+        }
+        account.setGamesPlayed(account.getGamesPlayed() + 1);
+        account.setTotalScore(account.getTotalScore() + scoreEarned);
+        if (won) {
+            account.setWins(account.getWins() + 1);
+        }
+        databaseManager.updateAccount(account);
+    }
+
     public boolean isLoggedIn() { return currentAccount != null; }
     public Account getCurrentAccount() { return currentAccount; }
     public DynamicArray<Account> getAccounts() { return accounts; }
+    public DatabaseManager getDatabaseManager() { return databaseManager; }
 }
