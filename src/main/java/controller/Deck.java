@@ -85,7 +85,7 @@ public class Deck{
         Card[] cards =new Card[discardPile.size()];
         Card card =discardPile.pop();
         for (int i = 0; i < discardPile.size(); i++) {
-            if(card.getType()==CardType.WILD||card.getType()==CardType.WILD_DRAW_FOUR||card.getType()==CardType.W){
+            if(card.getType()==CardType.WILD||card.getType()==CardType.WILD_DRAW_FOUR||card.getType()==CardType.){
                 card.setColor(Color.NONE);
             }
             cards[i] = card;

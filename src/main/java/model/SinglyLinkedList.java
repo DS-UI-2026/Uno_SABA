@@ -3,19 +3,20 @@ package model;
 public class SinglyLinkedList<T> {
     private Node<T> head;
     private Node<T> tail;
-    private  int  size;
+    private int size;
 
-    public SinglyLinkedList(){
+    public SinglyLinkedList() {
         this.head = null;
         this.tail = null;
         this.size = 0;
     }
-    public void addLast (T data){
+
+    public void addLast(T data) {
         Node<T> node = new Node<>(data);
-        if(head==null){
-            head=node;
-            tail=node;
-        }else{
+        if (head == null) {
+            head = node;
+            tail = node;
+        } else {
             tail.setNext(node);
             tail = node;
         }
@@ -52,6 +53,24 @@ public class SinglyLinkedList<T> {
         return nodeAt(index).getData();
     }
 
+    public void clear() {
+        head = null;
+        tail = null;
+        size = 0;
+    }
+
+    public void swapWith(SinglyLinkedList<T> other) {
+        Node<T> tempHead = this.head;
+        Node<T> tempTail = this.tail;
+        int tempSize = this.size;
+        this.head = other.head;
+        this.tail = other.tail;
+        this.size = other.size;
+        other.head = tempHead;
+        other.tail = tempTail;
+        other.size = tempSize;
+    }
+
     private Node<T> nodeAt(int index) {
         Node<T> current = head;
         for (int i = 0; i < index; i++) {
@@ -59,6 +78,7 @@ public class SinglyLinkedList<T> {
         }
         return current;
     }
+
     public int size() { return size; }
     public boolean isEmpty() { return size == 0; }
     public Node<T> getHead() { return head; }
@@ -75,7 +95,6 @@ public class SinglyLinkedList<T> {
         Node<T> middle = getMiddle(node);
         Node<T> secondHalf = middle.getNext();
         middle.setNext(null);
-
         Node<T> left = mergeSort(node, cmp);
         Node<T> right = mergeSort(secondHalf, cmp);
         return merge(left, right, cmp);

@@ -50,6 +50,7 @@ public class TurnManager {
     }
 
 
+
     public boolean isClockwise() { return isClockwise; }
     public int getPlayerCount() { return players.size(); }
     public DoublyCircularLinkedList<Player> getPlayers() { return players; }
