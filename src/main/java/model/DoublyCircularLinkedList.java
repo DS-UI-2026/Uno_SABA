@@ -40,6 +40,11 @@ public class DoublyCircularLinkedList<T> {
         size--;
     }
 
+    public void clear() {
+        head = null;
+        size = 0;
+    }
+
     public DoublyNode<T> getHead() { return head; }
     public int size() { return size; }
     public boolean isEmpty() { return size == 0; }
