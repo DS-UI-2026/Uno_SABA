@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="view.DrawMachineDialogController"
+      alignment="CENTER" spacing="16.0" prefWidth="470.0" prefHeight="340.0"
+      style="-fx-background-color: #0f172a; -fx-font-family: 'Segoe UI', Arial, sans-serif;">
+    <padding>
+        <Insets bottom="28.0" left="28.0" right="28.0" top="28.0"/>
+    </padding>
+    <children>
+        <Label fx:id="titleLabel" style="-fx-text-fill: #facc15; -fx-font-size: 18px; -fx-font-weight: 900;"/>
+        <HBox fx:id="oddsRow" alignment="CENTER" spacing="12.0"/>
+        <Label fx:id="reelLabel" text="READY TO SPIN" minWidth="320.0" alignment="CENTER"
+               style="-fx-background-color: #1e293b; -fx-border-color: #facc15; -fx-border-width: 2; -fx-background-radius: 12; -fx-border-radius: 12; -fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: 900; -fx-padding: 18;"/>
+        <Label fx:id="resultDescLabel" wrapText="true" style="-fx-text-fill: #cbd5e1; -fx-font-size: 13px;"/>
+        <Button fx:id="spinBtn" text="SPIN MACHINE" onAction="#onSpin"
+                style="-fx-background-color: #eab308; -fx-text-fill: #0f172a; -fx-font-weight: 900; -fx-font-size: 14px; -fx-padding: 10 26; -fx-background-radius: 10; -fx-cursor: hand;"/>
+        <Button fx:id="closeBtn" text="Continue" visible="false" onAction="#onClose"
+                style="-fx-background-color: #22c55e; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 10 24; -fx-background-radius: 10; -fx-cursor: hand;"/>
+    </children>
+</VBox>
