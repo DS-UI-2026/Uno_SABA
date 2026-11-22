@@ -33,6 +33,11 @@ public class Stack<T> {
         return top.getData();
     }
 
+    public void clear() {
+        top = null;
+        size = 0;
+    }
+
     public int size() { return size; }
     public boolean isEmpty() { return size == 0; }
 }
