@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<StackPane xmlns="http://javafx.com/javafx/17"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="view.GameViewController"
+           style="-fx-font-family: 'Segoe UI', Arial, sans-serif;">
+    <children>
+        <BorderPane fx:id="mainPane"
+                    style="-fx-background-color: linear-gradient(to bottom right, #0f172a, #11382d, #0f172a);">
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="14.0"
+                      style="-fx-background-color: rgba(15, 23, 42, 0.90); -fx-border-color: rgba(255, 255, 255, 0.08); -fx-border-width: 0 0 1 0;">
+                    <padding>
+                        <Insets bottom="12.0" left="20.0" right="20.0" top="12.0"/>
+                    </padding>
+                    <children>
+                        <Label fx:id="roundLabel" style="-fx-text-fill: #facc15; -fx-font-weight: 900; -fx-font-size: 14px;"/>
+                        <Label fx:id="variantLabel" style="-fx-text-fill: #e879f9; -fx-font-weight: bold; -fx-font-size: 13px;"/>
+                        <Label fx:id="directionLabel" style="-fx-text-fill: #38bdf8; -fx-font-weight: bold; -fx-font-size: 13px;"/>
+                        <Label fx:id="winCondLabel" style="-fx-text-fill: #cbd5e1; -fx-font-size: 12px;"/>
+                        <Label fx:id="penaltyLabel" visible="false" managed="false"
+                               style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: 900; -fx-padding: 4 10; -fx-background-radius: 12; -fx-font-size: 12px;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Scores" onAction="#onScores"
+                                style="-fx-background-color: #334155; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 8 16; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                        <Button text="Cheat / Debug" onAction="#onCheat"
+                                style="-fx-background-color: #334155; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 8 16; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                        <Button text="Quit" onAction="#onQuit"
+                                style="-fx-background-color: #dc2626; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 8 16; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                    </children>
+                </HBox>
+            </top>
+            <center>
+                <VBox alignment="TOP_CENTER" spacing="14.0">
+                    <padding>
+                        <Insets bottom="10.0" left="24.0" right="24.0" top="14.0"/>
+                    </padding>
+                    <children>
+                        <ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="84.0"
+                                    style="-fx-background: transparent; -fx-background-color: transparent;">
+                            <content>
+                                <HBox fx:id="playersBar" alignment="CENTER" spacing="12.0">
+                                    <padding>
+                                        <Insets bottom="4.0" left="4.0" right="4.0" top="4.0"/>
+                                    </padding>
+                                </HBox>
+                            </content>
+                        </ScrollPane>
+                        <Label fx:id="bannerLabel" minHeight="28.0" style="-fx-text-fill: #facc15; -fx-font-size: 15px; -fx-font-weight: 900;"/>
+                        <HBox alignment="CENTER" spacing="34.0" VBox.vgrow="ALWAYS">
+                            <children>
+                                <VBox alignment="CENTER" spacing="8.0">
+                                    <children>
+                                        <Label text="DRAW PILE" style="-fx-text-fill: #94a3b8; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                                        <StackPane fx:id="drawPileHolder"/>
+                                    </children>
+                                </VBox>
+                                <VBox alignment="CENTER" spacing="10.0">
+                                    <children>
+                                        <Label text="TABLE TOP" style="-fx-text-fill: #94a3b8; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                                        <StackPane fx:id="discardPileHolder"/>
+                                        <HBox alignment="CENTER" spacing="8.0">
+                                            <children>
+                                                <Circle fx:id="activeColorDot" radius="12.0"/>
+                                                <Label fx:id="activeColorLabel" style="-fx-text-fill: white; -fx-font-weight: 900; -fx-font-size: 13px;"/>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                <VBox maxHeight="220.0" prefWidth="340.0" spacing="8.0"
+                                      style="-fx-background-color: rgba(30, 41, 59, 0.84); -fx-border-color: rgba(255, 255, 255, 0.12); -fx-border-width: 1; -fx-background-radius: 16; -fx-border-radius: 16;">
+                                    <padding>
+                                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0"/>
+                                    </padding>
+                                    <children>
+                                        <Label text="LIVE ACTION LOG" style="-fx-text-fill: #38bdf8; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+                                        <ScrollPane fitToWidth="true" prefHeight="175.0"
+                                                    style="-fx-background: transparent; -fx-background-color: transparent;">
+                                            <content>
+                                                <VBox fx:id="logBox" spacing="5.0"/>
+                                            </content>
+                                        </ScrollPane>
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+            </center>
+            <bottom>
+                <VBox alignment="CENTER" spacing="10.0"
+                      style="-fx-background-color: rgba(15, 23, 42, 0.72); -fx-border-color: rgba(255,255,255,0.08); -fx-border-width: 1 0 0 0;">
+                    <padding>
+                        <Insets bottom="18.0" left="24.0" right="24.0" top="10.0"/>
+                    </padding>
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="16.0">
+                            <children>
+                                <Label fx:id="handTitleLabel" style="-fx-text-fill: white; -fx-font-weight: 900; -fx-font-size: 14px;"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <HBox fx:id="controlsBar" alignment="CENTER_RIGHT" spacing="12.0"/>
+                            </children>
+                        </HBox>
+                        <ScrollPane fitToHeight="true" prefHeight="178.0"
+                                    style="-fx-background: transparent; -fx-background-color: transparent;">
+                            <content>
+                                <HBox fx:id="handTray" alignment="CENTER_LEFT" spacing="10.0">
+                                    <padding>
+                                        <Insets bottom="10.0" left="12.0" right="12.0" top="18.0"/>
+                                    </padding>
+                                </HBox>
+                            </content>
+                        </ScrollPane>
+                    </children>
+                </VBox>
+            </bottom>
+        </BorderPane>
+        <StackPane fx:id="overlayLayer" visible="false" style="-fx-background-color: rgba(2, 6, 23, 0.80);"/>
+    </children>
+</StackPane>
